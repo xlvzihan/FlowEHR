@@ -247,7 +247,6 @@ def training(config, workdir, mode):
             dist.barrier()
         autoencoder.eval()
         
-        l2_train = []
         x_forward = []
 
         with torch.no_grad():
@@ -265,17 +264,6 @@ def training(config, workdir, mode):
             x_forward = torch.cat(x_forward, dim=0)
             mean = x_forward.mean(dim=0, keepdim=True)
             std = x_forward.std(dim=0, keepdim=True)
-
-            logging.info("Mean of the encoded data (per dimension):")
-            logging.info(mean)
-            logging.info("-" * 30)
-            logging.info("Standard Deviation of the encoded data (per dimension):")
-            logging.info(std)
-        
-        # x_forward = torch.cat(x_forward, dim=0).cpu().numpy()
-        # corr, nzc, cmd = plot_dim_dist(raw_data, x_forward, workdir)
-        # logging.info('Train dataset & autoencoder.forward(train dataset):')
-        # logging.info('corr: %.4f, none-zero columns: %d'%(corr, nzc))
         autoencoder.update(mean, std)
 
         if config.setup.local_rank == 0:
