@@ -1,0 +1,61 @@
+setup:
+  runner: train_dpdm_base
+  CUDA_DEVICES: 5
+  n_gpus_per_node: 1
+  n_nodes: 1
+  node_rank: 0
+  master_address: '127.0.0.1'
+  master_port: 60205
+  omp_n_threads: 64
+data:
+  path: ""
+  name: eicu
+  resolution: 919
+  dataloader_params:
+    num_workers: 1
+  n_classes: None
+model:
+  denoiser_name: flow_matching
+  denoiser_network: song
+  ema_rate: .999
+  network:
+    z_dim: 919
+    time_dim: 384
+    unit_dims: [1024, 384, 384, 384, 1024]
+    use_cfg: False
+    use_sigmoid: False
+  use_autoencoder: False
+  autoencoder:
+    dim: 144
+    n_epochs: 2500
+    warmup_steps: 5000
+    optim:
+      optimizer: AdamW
+      params:
+        lr: 1e-3
+        weight_decay: 0.
+optim:
+  optimizer: AdamW
+  params:
+    lr: 3e-4
+    weight_decay: 0.
+sampler:
+  solver: 'heun'
+  discretization: 'edm'
+  stochastic: False
+  num_steps: 32
+  guid_scale: None
+train:
+  seed: 2025
+  batch_size: 1024
+  warmup_steps: 20000
+  n_epochs: 10000
+  check_freq: 10000
+  save_freq: 100000
+loss:
+  version: flow_matching
+  g_lambda: 4
+  p_lambda: 0.2
+  n_classes: None
+dp:
+  do: False
